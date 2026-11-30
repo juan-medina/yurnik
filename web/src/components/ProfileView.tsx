@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { Flag, ShieldOff, RotateCcw } from "lucide-react";
+import { Flag, ShieldOff, RotateCcw, Sparkles } from "lucide-react";
 import GenreChip from "@/components/GenreChip";
 import ReportModal from "@/components/ReportModal";
 import PlayerAvatar from "@/components/PlayerAvatar";
@@ -111,9 +111,20 @@ export default function ProfileView({
             {bioContent}
           </div>
 
-          {/* Actions: follow button + icon row stacked */}
+          {/* Actions: follow button + recap link + icon row stacked */}
           <div className="flex shrink-0 flex-col items-end gap-2">
-            {profileActions}
+            <div className="flex items-center gap-2">
+              {journeyCount > 0 && (
+                <Link
+                  to={`/player/${player.handle}/recap`}
+                  className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/20"
+                >
+                  <Sparkles size={12} />
+                  {t("recap_profile_button")}
+                </Link>
+              )}
+              {profileActions}
+            </div>
             {(canReport || onSuspend || onResetProfile) && (
               <div className="flex items-center gap-1">
                 {onResetProfile && (

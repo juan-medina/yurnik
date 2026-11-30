@@ -1,6 +1,6 @@
 module github.com/juan-medina/yurnik
 
-go 1.26.6
+go 1.26.11
 
 require (
 	github.com/aws/aws-sdk-go-v2 v1.41.12
@@ -9,6 +9,7 @@ require (
 	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/golang-migrate/migrate/v4 v4.19.1
 	github.com/jackc/pgx/v5 v5.9.2
+	golang.org/x/image v0.48.0
 	golang.org/x/time v0.15.0
 	mvdan.cc/xurls/v2 v2.6.0
 )
@@ -27,6 +28,7 @@ require (
 	github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
 	github.com/lib/pq v1.10.9 // indirect
-	golang.org/x/sync v0.23.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )

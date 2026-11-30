@@ -1041,6 +1041,141 @@ Recent journeys across all players, grouped by game — backs game discovery.
 
 ---
 
+## Recap
+
+Public Monthly (`YYYY-MM`) and Yearly (`YYYY`) gaming recaps for players and the Yurnik community.
+
+### Get player recap
+
+```
+GET /api/players/{handle}/recap?period=2026-11
+```
+
+Public. If `period` is omitted, defaults to the player's latest available year (or current year if none exist). Returns `400 invalid_request` for malformed or future periods, and `404 not_found` if the player does not exist or is suspended.
+
+**Response**
+
+```json
+{
+  "period": "2026-11",
+  "period_kind": "month",
+  "period_label": "Nov 2026",
+  "in_progress": true,
+  "player": {
+    "id": "01920f3a-...",
+    "handle": "maria",
+    "name": "Maria Chen",
+    "avatar_url": "https://cdn.example.com/...",
+    "color": "#7c3aed"
+  },
+  "archetype": "devotee",
+  "totals": {
+    "journey_count": 10,
+    "total_seconds": 72000,
+    "unique_games": 3,
+    "active_days": 7,
+    "longest_streak_days": 4,
+    "backlog_tackled": 2
+  },
+  "top_games": [
+    {
+      "igdb_id": 119388,
+      "name": "Elden Ring",
+      "cover_url": "https://images.igdb.com/...",
+      "release_year": 2022,
+      "genres": ["RPG", "Action"],
+      "total_seconds": 54000,
+      "journey_count": 7,
+      "longest_session_seconds": 14400,
+      "share_percent": 75
+    }
+  ],
+  "genre_hours": [{ "genre": "RPG", "seconds": 54000 }],
+  "activity_buckets": [{ "label": "01", "seconds": 3600, "journey_count": 1 }],
+  "weekday_buckets": [{ "label": "0", "seconds": 3600, "journey_count": 1 }],
+  "longest_session": {
+    "journey_id": "01920f3b-...",
+    "igdb_id": 119388,
+    "game": "Elden Ring",
+    "duration_seconds": 14400,
+    "played_at": "2026-11-12"
+  },
+  "first_journey": { "journey_id": "01920f3c-...", "igdb_id": 222, "game": "Balatro", "duration_seconds": 3600, "played_at": "2026-11-01" },
+  "last_journey": { "journey_id": "01920f3b-...", "igdb_id": 119388, "game": "Elden Ring", "duration_seconds": 14400, "played_at": "2026-11-12" },
+  "era": {
+    "average_release_year": 2023,
+    "oldest_game": { "igdb_id": 119388, "name": "Elden Ring", "release_year": 2022 },
+    "newest_game": { "igdb_id": 222, "name": "Balatro", "release_year": 2024 }
+  },
+  "available_periods": {
+    "years": ["2026"],
+    "months": ["2026-11", "2026-10"]
+  }
+}
+```
+
+### Get player recap card PNG
+
+```
+GET /api/players/{handle}/recap/card.png?period=2026-11&format=landscape&theme=yurnik
+```
+
+Returns a rendered `image/png` (`1200×630` for `format=landscape`, `1080×1920` for `format=story`). Supported themes: `yurnik`, `purple`, `ember`, `emerald`.
+
+### Get global community recap
+
+```
+GET /api/recap/global?period=2026
+```
+
+Public. Aggregates confirmed journeys across all non-suspended players.
+
+**Response**
+
+```json
+{
+  "period": "2026",
+  "period_kind": "year",
+  "period_label": "2026",
+  "in_progress": true,
+  "totals": {
+    "journey_count": 150,
+    "total_seconds": 360000,
+    "unique_games": 28,
+    "active_players": 14
+  },
+  "top_games_by_hours": [
+    {
+      "igdb_id": 119388,
+      "name": "Elden Ring",
+      "cover_url": "https://images.igdb.com/...",
+      "release_year": 2022,
+      "genres": ["RPG", "Action"],
+      "total_seconds": 180000,
+      "journey_count": 45,
+      "player_count": 8
+    }
+  ],
+  "top_games_by_players": [],
+  "genre_hours": [{ "genre": "RPG", "seconds": 180000 }],
+  "activity_buckets": [{ "label": "01", "seconds": 18000, "journey_count": 4 }],
+  "available_periods": {
+    "years": ["2026"],
+    "months": ["2026-11"]
+  }
+}
+```
+
+### Get global community recap card PNG
+
+```
+GET /api/recap/global/card.png?period=2026&format=landscape&theme=yurnik
+```
+
+Returns a rendered `image/png` (`1200×630` or `1080×1920`) for the community recap.
+
+---
+
 ## Reports
 
 Any authenticated user can file a report on a journey log, a comment, or a profile. Reports are reviewed by admins — see [DESIGN.md](DESIGN.md#moderation).

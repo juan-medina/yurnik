@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { getFeedItems } from "@/services/feed";
 import { getCurrentPlayer } from "@/services/auth";
 import ActivityFeed from "@/components/ActivityFeed";
+import RecapBanner from "@/components/RecapBanner";
 import type { FeedItem } from "@/models/feed";
 
 export default function Feed() {
@@ -56,6 +57,7 @@ export default function Feed() {
 
   return (
     <div className="mx-auto max-w-2xl">
+      {currentPlayer && <RecapBanner handle={currentPlayer.handle} />}
       <ActivityFeed items={items} viewerId={currentPlayer?.id} showPlayer emptyState={emptyState} />
       {hasMore && (
         <div className="border-t border-border px-4 py-3">

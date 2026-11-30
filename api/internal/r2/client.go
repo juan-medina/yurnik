@@ -3,14 +3,19 @@
 package r2
 
 import (
+	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net/http"
 	"time"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
+	awshttp "github.com/aws/aws-sdk-go-v2/aws/transport/http"
 	"github.com/aws/aws-sdk-go-v2/credentials"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
+	"github.com/aws/aws-sdk-go-v2/service/s3/types"
 )
 
 const avatarPrefix = "avatars/"
@@ -79,4 +84,48 @@ func (c *Client) UploadAvatar(ctx context.Context, userID, contentType string, b
 	// and CDN treat ?v=<ts> as a distinct URL, busting any cached copy of the
 	// previous avatar without any client-side state.
 	return fmt.Sprintf("%s/%s?v=%d", c.publicURL, key, time.Now().Unix()), nil
+}
+
+// PublicURL returns the configured public base URL for the R2 bucket.
+func (c *Client) PublicURL() string {
+	return c.publicURL
+}
+
+// PutBytes uploads raw bytes to R2 under key with the given content type.
+func (c *Client) PutBytes(ctx context.Context, key, contentType string, data []byte) error {
+	_, err := c.s3.PutObject(ctx, &s3.PutObjectInput{
+		Bucket:        aws.String(c.bucket),
+		Key:           aws.String(key),
+		ContentType:   aws.String(contentType),
+		ContentLength: aws.Int64(int64(len(data))),
+		Body:          bytes.NewReader(data),
+	})
+	if err != nil {
+		return fmt.Errorf("put bytes %s: %w", key, err)
+	}
+	return nil
+}
+
+// GetBytes downloads an object from R2. If the key does not exist, it returns
+// (nil, false, nil).
+func (c *Client) GetBytes(ctx context.Context, key string) ([]byte, bool, error) {
+	out, err := c.s3.GetObject(ctx, &s3.GetObjectInput{
+		Bucket: aws.String(c.bucket),
+		Key:    aws.String(key),
+	})
+	if err != nil {
+		var noKey *types.NoSuchKey
+		var respErr *awshttp.ResponseError
+		if errors.As(err, &noKey) || (errors.As(err, &respErr) && respErr.HTTPStatusCode() == http.StatusNotFound) {
+			return nil, false, nil
+		}
+		return nil, false, fmt.Errorf("get bytes %s: %w", key, err)
+	}
+	defer out.Body.Close()
+
+	data, err := io.ReadAll(out.Body)
+	if err != nil {
+		return nil, false, fmt.Errorf("read bytes %s: %w", key, err)
+	}
+	return data, true, nil
 }

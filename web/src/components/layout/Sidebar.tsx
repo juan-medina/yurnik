@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Juan Medina
 // SPDX-License-Identifier: MIT
 import { NavLink } from "react-router";
-import { Bell, Compass, Home, Library, ScrollText, Settings, ShieldAlert, User } from "lucide-react";
+import { Bell, Compass, Home, Library, ScrollText, Settings, ShieldAlert, Sparkles, User } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -16,6 +16,7 @@ type NavKey =
   | "nav_explore"
   | "nav_notifications"
   | "nav_backlog"
+  | "nav_recap"
   | "nav_profile"
   | "nav_settings"
   | "nav_admin";
@@ -42,7 +43,8 @@ export default function Sidebar({ isOpen = false, onClose = () => {} }: SidebarP
     { to: "/explore", labelKey: "nav_explore", icon: Compass },
     { to: "/notifications", labelKey: "nav_notifications", icon: Bell },
     { to: "/backlog", labelKey: "nav_backlog", icon: Library },
-    { to: currentPlayer ? `/player/${currentPlayer.handle}` : "/profile", labelKey: "nav_profile", icon: User },
+    { to: currentPlayer ? `/player/${currentPlayer.handle}/recap` : "/recap", labelKey: "nav_recap", icon: Sparkles },
+    { to: currentPlayer ? `/player/${currentPlayer.handle}` : "/profile", labelKey: "nav_profile", icon: User, end: true },
     { to: "/settings", labelKey: "nav_settings", icon: Settings },
     ...(currentPlayer?.isAdmin ? [{ to: "/admin", labelKey: "nav_admin" as const, icon: ShieldAlert }] : []),
   ];

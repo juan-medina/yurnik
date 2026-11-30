@@ -153,7 +153,113 @@ export default {
       }
     }
 
+    // 4. Player Recap (/player/:handle/recap or /player/:handle/recap/:period)
+    const playerRecapMatch = url.pathname.match(/^\/player\/([^/]+)\/recap(?:\/([^/]+))?$/);
+    if (playerRecapMatch && isBot) {
+      const handle = playerRecapMatch[1];
+      const period = playerRecapMatch[2];
+      const apiUrl = env.VITE_API_URL || "https://api.yurnik.social";
+      try {
+        const query = period ? `?period=${encodeURIComponent(period)}` : "";
+        const apiRes = await fetch(`${apiUrl}/api/players/${encodeURIComponent(handle)}/recap${query}`);
+        if (apiRes.ok) {
+          const recap = await apiRes.json() as any;
+          const title = `${recap.player.name}'s ${recap.period_label} Gaming Recap — Yurnik`;
+          const hours = formatRecapDuration(recap.totals?.total_seconds || 0);
+          const topGame = recap.top_games?.[0]?.name ? ` · #1 ${recap.top_games[0].name}` : "";
+          const topGenre = recap.genre_hours?.[0]?.genre ? ` · Top genre: ${recap.genre_hours[0].genre}` : "";
+          const description = recap.totals?.journey_count > 0
+            ? `${hours} across ${recap.totals.unique_games} games${topGame}${topGenre}. Track all your games on Yurnik.`
+            : `Check out ${recap.player.name}'s ${recap.period_label} gaming recap on Yurnik.`;
+          const imageUrl = `${apiUrl}/api/players/${encodeURIComponent(handle)}/recap/card.png?period=${encodeURIComponent(recap.period)}&format=landscape`;
+          const jsonLd = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": title,
+            "description": description,
+            "url": url.href,
+            "image": imageUrl,
+          };
+          const extraHead =
+            `<meta property="og:image:width" content="1200" />` +
+            `<meta property="og:image:height" content="630" />` +
+            `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
+
+          const assetRes = await getAssetResponse();
+          return new HTMLRewriter()
+            .on('head', { element(el: any) { el.append(extraHead, { html: true }); } })
+            .on('title', { element(el: any) { el.setInnerContent(title); } })
+            .on('meta[name="description"]', { element(el: any) { el.setAttribute('content', description); } })
+            .on('meta[property="og:title"]', { element(el: any) { el.setAttribute('content', title); } })
+            .on('meta[name="twitter:title"]', { element(el: any) { el.setAttribute('content', title); } })
+            .on('meta[property="og:description"]', { element(el: any) { el.setAttribute('content', description); } })
+            .on('meta[name="twitter:description"]', { element(el: any) { el.setAttribute('content', description); } })
+            .on('meta[property="og:image"]', { element(el: any) { el.setAttribute('content', imageUrl); } })
+            .on('meta[name="twitter:image"]', { element(el: any) { el.setAttribute('content', imageUrl); } })
+            .transform(assetRes);
+        }
+      } catch (e) {
+        console.error("Worker player recap fetch error:", e);
+      }
+    }
+
+    // 5. Global Community Recap (/recap or /recap/:period)
+    const globalRecapMatch = url.pathname.match(/^\/recap(?:\/([^/]+))?$/);
+    if (globalRecapMatch && isBot) {
+      const period = globalRecapMatch[1];
+      const apiUrl = env.VITE_API_URL || "https://api.yurnik.social";
+      try {
+        const query = period ? `?period=${encodeURIComponent(period)}` : "";
+        const apiRes = await fetch(`${apiUrl}/api/recap/global${query}`);
+        if (apiRes.ok) {
+          const recap = await apiRes.json() as any;
+          const title = `Yurnik Community Recap · ${recap.period_label}`;
+          const hours = formatRecapDuration(recap.totals?.total_seconds || 0);
+          const topGame = recap.top_games_by_hours?.[0]?.name ? ` · #1 ${recap.top_games_by_hours[0].name}` : "";
+          const description = recap.totals?.journey_count > 0
+            ? `${hours} played across ${recap.totals.unique_games} games by ${recap.totals.active_players} players${topGame}.`
+            : `Explore the ${recap.period_label} gaming recap from the Yurnik community.`;
+          const imageUrl = `${apiUrl}/api/recap/global/card.png?period=${encodeURIComponent(recap.period)}&format=landscape`;
+          const jsonLd = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": title,
+            "description": description,
+            "url": url.href,
+            "image": imageUrl,
+          };
+          const extraHead =
+            `<meta property="og:image:width" content="1200" />` +
+            `<meta property="og:image:height" content="630" />` +
+            `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`;
+
+          const assetRes = await getAssetResponse();
+          return new HTMLRewriter()
+            .on('head', { element(el: any) { el.append(extraHead, { html: true }); } })
+            .on('title', { element(el: any) { el.setInnerContent(title); } })
+            .on('meta[name="description"]', { element(el: any) { el.setAttribute('content', description); } })
+            .on('meta[property="og:title"]', { element(el: any) { el.setAttribute('content', title); } })
+            .on('meta[name="twitter:title"]', { element(el: any) { el.setAttribute('content', title); } })
+            .on('meta[property="og:description"]', { element(el: any) { el.setAttribute('content', description); } })
+            .on('meta[name="twitter:description"]', { element(el: any) { el.setAttribute('content', description); } })
+            .on('meta[property="og:image"]', { element(el: any) { el.setAttribute('content', imageUrl); } })
+            .on('meta[name="twitter:image"]', { element(el: any) { el.setAttribute('content', imageUrl); } })
+            .transform(assetRes);
+        }
+      } catch (e) {
+        console.error("Worker global recap fetch error:", e);
+      }
+    }
+
     // Default: serve static asset
     return env.ASSETS.fetch(request);
   }
 };
+
+function formatRecapDuration(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  if (h > 0 && m > 0) return `${h}h ${m}m`;
+  if (h > 0) return `${h}h`;
+  return `${m}m`;
+}

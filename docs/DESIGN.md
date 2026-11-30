@@ -18,6 +18,7 @@ Consistent terms used throughout this document, the codebase, and the UI. When i
 | **Profile** | Your own profile page — confirmed journey history and stats. |
 | **Notification** | An in-app notification. Triggered by a new comment on your journey or a new follower. Batched per subject — one notification per (recipient, type, subject) accumulates actors rather than creating one row per actor. |
 | **Backlog** | A player's public list of games they intend to play in the future, shown on their Profile page. Added from a game's detail page or the Backlog page; removable only from the Backlog page. |
+| **Recap** | A public, shareable Monthly (`YYYY-MM`) or Yearly (`YYYY`) summary of a player's or the community's gaming journeys, stats, and downloadable PNG cards. |
 | **Exclusion** | An executable the agent will never create a pending journey for. |
 
 ## What we are building
@@ -195,6 +196,14 @@ Tapping a journey card opens the journey detail at `/journey/:id`. It shows:
 - Comments — flat, chronological, posted by any player including the owner
 - **Following on this journey** — people you follow who have also played this game, ordered by most recent journey, up to 20
 - **Others on this journey** — players outside your follow graph who have played this game, ordered by most recent journey, up to 20
+
+## Recap
+
+Recap (`/player/:handle/recap/:period` and `/recap/:period`) provides public Monthly (`YYYY-MM`) and Yearly (`YYYY`) gaming summaries for both individual players and the whole community.
+
+- **Single-round-trip aggregation:** `GET /api/players/{handle}/recap` and `GET /api/recap/global` return totals, top games, genre hours, activity rhythm buckets, streaks, era stats, and a deterministic player archetype. Community recaps use an in-memory TTL cache so social traffic spikes do not overload Postgres.
+- **Unified Go PNG cards:** Both social Open Graph preview images (`1200×630`) and downloadable Share Studio cards (`1200×630` landscape and `1080×1920` mobile story) are rendered server-side in Go (`api/internal/recap/card.go`), cached in R2 by content hash, and protected by an explicit image-host SSRF allowlist and render concurrency semaphore.
+- **Edge OG injection:** The Cloudflare Worker (`web/worker.ts`) intercepts crawler requests to Recap URLs and injects dynamic Open Graph, Twitter, and JSON-LD metadata pointing to the generated `1200×630` PNG card.
 
 ## IGDB
 

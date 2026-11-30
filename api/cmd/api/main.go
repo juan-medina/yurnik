@@ -15,14 +15,15 @@ import (
 
 	"github.com/juan-medina/yurnik/internal/agent"
 	"github.com/juan-medina/yurnik/internal/auth"
-	"github.com/juan-medina/yurnik/internal/db"
-	"github.com/juan-medina/yurnik/internal/notifications"
-	"github.com/juan-medina/yurnik/internal/games"
 	"github.com/juan-medina/yurnik/internal/backlog"
+	"github.com/juan-medina/yurnik/internal/db"
+	"github.com/juan-medina/yurnik/internal/games"
 	"github.com/juan-medina/yurnik/internal/journeys"
 	"github.com/juan-medina/yurnik/internal/middleware"
+	"github.com/juan-medina/yurnik/internal/notifications"
 	"github.com/juan-medina/yurnik/internal/profile"
 	"github.com/juan-medina/yurnik/internal/r2"
+	"github.com/juan-medina/yurnik/internal/recap"
 	"github.com/juan-medina/yurnik/internal/reports"
 	"github.com/juan-medina/yurnik/internal/settings"
 	"github.com/juan-medina/yurnik/internal/sitemap"
@@ -79,6 +80,7 @@ func main() {
 	backlog.NewHandler(pool, jwtPriv).Register(mux)
 	settings.NewHandler(pool, jwtPriv).Register(mux)
 	reports.NewHandler(pool, jwtPriv).Register(mux)
+	recap.NewHandler(pool, r2Client, cfg.FrontendURL).Register(mux)
 	sitemap.NewHandler(pool).Register(mux)
 
 	log.Printf("listening on %s (frontend: %s, rate limit: %.0f rps)", addr, cfg.FrontendURL, rps)

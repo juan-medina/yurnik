@@ -22,6 +22,8 @@ const Terms = lazy(() => import("@/pages/Terms"));
 const Privacy = lazy(() => import("@/pages/Privacy"));
 const WhatsNew = lazy(() => import("@/pages/WhatsNew"));
 const Admin = lazy(() => import("@/pages/Admin"));
+const PlayerRecap = lazy(() => import("@/pages/PlayerRecap"));
+const GlobalRecap = lazy(() => import("@/pages/GlobalRecap"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
 function withSuspense(element: React.ReactNode) {
@@ -69,6 +71,10 @@ const router = createBrowserRouter([
       { path: "journey/:id", element: withSuspense(<JourneyDetail />) },
       { path: "game/:igdbId", element: withSuspense(<GameDetail />) },
       { path: "player/:handle", element: withSuspense(<PlayerProfile />) },
+      { path: "player/:handle/recap", element: withSuspense(<PlayerRecap />) },
+      { path: "player/:handle/recap/:period", element: withSuspense(<PlayerRecap />) },
+      { path: "recap", element: withSuspense(<GlobalRecap />) },
+      { path: "recap/:period", element: withSuspense(<GlobalRecap />) },
       { path: "notifications", element: withSuspense(<Notifications />) },
       { path: "settings", element: withSuspense(<Settings />) },
       { path: "profile", element: withSuspense(<Profile />) },

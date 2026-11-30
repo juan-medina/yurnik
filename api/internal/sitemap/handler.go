@@ -47,19 +47,26 @@ func (h *Handler) serveSitemap(w http.ResponseWriter, r *http.Request) {
 
 	var urls []urlURL
 
-	// Add static root
-	urls = append(urls, urlURL{
-		Loc:        baseURL + "/",
-		ChangeFreq: "daily",
-		Priority:   "1.0",
-	})
-	
+	// Add static root & community recap
+	urls = append(urls,
+		urlURL{
+			Loc:        baseURL + "/",
+			ChangeFreq: "daily",
+			Priority:   "1.0",
+		},
+		urlURL{
+			Loc:        baseURL + "/recap",
+			ChangeFreq: "weekly",
+			Priority:   "0.7",
+		},
+	)
+
 	// Add Players
 	urls = append(urls, h.getPlayerURLs(ctx, baseURL)...)
 
 	// Add Games
 	urls = append(urls, h.getGameURLs(ctx, baseURL)...)
-	
+
 	// Add Journeys
 	urls = append(urls, h.getJourneyURLs(ctx, baseURL)...)
 
