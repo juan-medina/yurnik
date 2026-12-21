@@ -15,11 +15,15 @@ namespace Yurnik.Agent.Detection;
 /// detected by SessionMonitor via periodic pid liveness checks.
 ///
 /// Detection strategy (cheapest and most reliable signal first):
-///   1. Skip exes on the user's exclusion list (local cache, no API call)
-///   2. Match against Discord's public detectable-games executable list
-///   3. Match the exe's install path against known launcher directories
-///      (Steam, Epic, Ubisoft, Rockstar, ...)
-///   4. Otherwise, not a game — drop it
+///   1. Skip processes inside the Windows system folder (%SystemRoot%\)
+///   2. Skip exes on the user's exclusion list (local cache, no API call)
+///   3. Match exes on the user's inclusion list
+///   4. Match against Discord's public detectable-games executable list
+///   5. Match the exe's install path against known launcher directories and
+///      Unreal Engine shipping binary patterns
+///   6. Check the exe's folder for known game DLLs (non-recursive)
+///   7. Fall back to scanning the exe's PE import table for game DLLs
+///   8. Otherwise, not a game — drop it
 ///
 /// None of these steps inspect the running process's loaded modules, so
 /// detection keeps working even when the target is elevated or protected
@@ -103,6 +107,14 @@ sealed class ProcessWatcher(
 
                 var exePath = ProcessPath.TryGetExecutablePath(process.Id);
                 var exeName = exePath is not null ? Path.GetFileName(exePath) : process.ProcessName + ".exe";
+
+                if (exePath is not null && KnownGamePaths.IsWindowsSystemPath(exePath))
+                {
+                    if (_ignored.Add(process.Id))
+                        Log.Debug($"Discarding {exeName} (pid {process.Id}): inside Windows system folder");
+                    continue;
+                }
+
                 var pathHash = HashHelper.ComputePathHash(auth?.UserId, exePath);
 
                 if (exclusions.Contains(exeName, pathHash))
@@ -130,8 +142,8 @@ sealed class ProcessWatcher(
                             var lastWrite = fileInfo.LastWriteTimeUtc;
                             if (!_pathCache.TryGetValue(exePath, out var cached) || cached.LastWriteTime != lastWrite)
                             {
-                                bool hasGameImports = PeScanner.IsGameExecutable(exePath);
-                                _pathCache[exePath] = (lastWrite, hasGameImports);
+                                bool detected = PeScanner.HasGameDllInFolder(exePath) || PeScanner.IsGameExecutable(exePath);
+                                _pathCache[exePath] = (lastWrite, detected);
                             }
                             isKnownGame = _pathCache[exePath].IsGame;
                         }
@@ -145,7 +157,7 @@ sealed class ProcessWatcher(
                 if (!isKnownGame)
                 {
                     if (_ignored.Add(process.Id))
-                        Log.Debug($"Discarding {exeName} (pid {process.Id}): not a known game (PE scan failed)");
+                        Log.Debug($"Discarding {exeName} (pid {process.Id}): not a known game (folder & PE scan failed)");
                     continue;
                 }
 

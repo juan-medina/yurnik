@@ -8,7 +8,7 @@ namespace Yurnik.Agent.Detection;
 
 /// <summary>
 /// Caches Discord's public "detectable games" executable list
-/// (GET https://discordapp.com/api/v9/applications/detectable) on disk and
+/// (GET https://discord.com/api/v9/applications/detectable) on disk and
 /// refreshes it once a day. This is a zero-privilege signal that a running
 /// exe is a known game — no module/DLL inspection of the live process
 /// required, so it works even when the target is elevated or protected by
@@ -16,7 +16,7 @@ namespace Yurnik.Agent.Detection;
 /// </summary>
 sealed class DetectableGamesCache : IDisposable
 {
-    const string DetectableUrl = "https://discordapp.com/api/v9/applications/detectable";
+    const string DetectableUrl = "https://discord.com/api/v9/applications/detectable";
 
     static readonly TimeSpan RefreshInterval = TimeSpan.FromHours(24);
     static readonly TimeSpan[] RetryBackoff =

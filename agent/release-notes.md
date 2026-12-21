@@ -1,1 +1,2 @@
-- Fish Agent crashing
+- Fix Discord detectable games list refresh URL
+- Improve game detection (Unreal Engine shipping binaries, expanded engine/SDK DLL list, same-folder DLL scan, skip Windows system folders)

@@ -25,24 +25,54 @@ public static class PeScanner
         // Input APIs (The strongest signals)
         "xinput1_4.dll", "xinput1_3.dll", "xinput1_2.dll", "xinput1_1.dll", "xinput9_1_0.dll",
         "dinput8.dll",
-        
+        "gameinput.dll",
+
         // Game Engines and Frameworks
         "unityplayer.dll",
-        "sdl2.dll",
+        "gameassembly.dll",
+        "crysystem.dll",
+        "sdl2.dll", "sdl3.dll",
         "fna.dll", "xna.dll",
-        
+
         // Audio and Video Middleware
         "fmod.dll", "fmodstudio.dll",
-        "aksoundengine.dll",
+        "aksoundengine.dll", "aksoundenginedll.dll",
         "bink2w64.dll", "binkw32.dll",
-        
+
         // Specific Graphics APIs (Vulkan is mostly games, unlike D3D11)
         "vulkan-1.dll",
-        
-        // Specific PC Launchers APIs
+
+        // Specific PC Launchers / Online SDK APIs
         "steam_api.dll", "steam_api64.dll",
-        "galaxy.dll", "galaxy64.dll"
+        "galaxy.dll", "galaxy64.dll",
+        "eossdk-win64-shipping.dll", "eossdk-win32-shipping.dll"
     ];
+
+    static readonly HashSet<string> TargetDllSet = new(TargetDlls, StringComparer.OrdinalIgnoreCase);
+
+    public static bool HasGameDllInFolder(string exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath) || KnownGamePaths.IsWindowsSystemPath(exePath))
+            return false;
+
+        var dir = Path.GetDirectoryName(exePath);
+        if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir))
+            return false;
+
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(dir, "*.dll"))
+            {
+                if (TargetDllSet.Contains(Path.GetFileName(file)))
+                    return true;
+            }
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public static bool IsGameExecutable(string exePath)
     {
@@ -64,8 +94,7 @@ public static class PeScanner
     /// </summary>
     internal static bool HasGameImports(IEnumerable<string> importedDlls)
     {
-        return importedDlls.Any(dll => 
-            Array.Exists(TargetDlls, target => dll.Equals(target, StringComparison.OrdinalIgnoreCase)));
+        return importedDlls.Any(TargetDllSet.Contains);
     }
 
     static IEnumerable<string> GetImportedDlls(string path)
