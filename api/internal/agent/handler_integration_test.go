@@ -240,7 +240,6 @@ func TestCreatePending_ZeroDurationDiscarded(t *testing.T) {
 	}
 }
 
-
 func TestCreatePending_AutoConfirm(t *testing.T) {
 	pool := connectTestDB(t)
 	_, jwtPriv, err := ed25519.GenerateKey(rand.Reader)
@@ -249,6 +248,11 @@ func TestCreatePending_AutoConfirm(t *testing.T) {
 	}
 	h := NewHandler(pool, jwtPriv)
 	ctx := context.Background()
+
+	// Register game cleanup before createTestUser so LIFO deletes the user (and FK refs) first.
+	t.Cleanup(func() {
+		_, _ = pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = $1", 999111)
+	})
 
 	userID := createTestUser(t, pool)
 	token, err := auth.CreateSessionJWT(userID, jwtPriv)
@@ -321,6 +325,11 @@ func TestCreatePending_AutoConfirm_ShortDuration(t *testing.T) {
 	}
 	h := NewHandler(pool, jwtPriv)
 	ctx := context.Background()
+
+	// Register game cleanup before createTestUser so LIFO deletes the user (and FK refs) first.
+	t.Cleanup(func() {
+		_, _ = pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = $1", 999222)
+	})
 
 	userID := createTestUser(t, pool)
 	token, err := auth.CreateSessionJWT(userID, jwtPriv)

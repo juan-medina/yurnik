@@ -335,7 +335,7 @@ func TestListJourneysByUser_SameDayTiebreaksByCreatedAt(t *testing.T) {
 	`); err != nil {
 		t.Fatalf("insert igdb_games: %v", err)
 	}
-	t.Cleanup(func() { pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = 90101") })
+	t.Cleanup(func() { cleanupTestGame(ctx, pool, 90101) })
 
 	playedAt := time.Now().UTC().Truncate(24 * time.Hour)
 	older := playedAt.Add(8 * time.Hour)
@@ -378,7 +378,7 @@ func TestUpsertPendingJourney_DoubleSubmit(t *testing.T) {
 	startedAt := time.Now().UTC()
 	endedAt1 := startedAt.Add(30 * time.Minute)
 	endedAt2 := startedAt.Add(30*time.Minute + 5*time.Second) // Slightly different end times from same session start
-	
+
 	igdbID := 90102
 	if _, err := pool.Exec(ctx, `
 		INSERT INTO igdb_games (igdb_id, name) VALUES ($1, 'Double Submit Game')
@@ -386,7 +386,7 @@ func TestUpsertPendingJourney_DoubleSubmit(t *testing.T) {
 	`, igdbID); err != nil {
 		t.Fatalf("insert igdb_games: %v", err)
 	}
-	t.Cleanup(func() { pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = $1", igdbID) })
+	t.Cleanup(func() { cleanupTestGame(ctx, pool, igdbID) })
 
 	// First submit
 	id1, err := db.UpsertPendingJourney(ctx, pool, userID, "game.exe", nil, "Game", startedAt, &igdbID, &endedAt1)
@@ -415,7 +415,6 @@ func TestUpsertPendingJourney_DoubleSubmit(t *testing.T) {
 		t.Fatalf("second upsert: %v", err)
 	}
 
-
 	// It should return a valid pending journey ID. The handler then attempts to insert it again.
 	_, errInsert := db.InsertJourney(ctx, pool, db.Journey{
 		UserID:          userID,
@@ -425,11 +424,11 @@ func TestUpsertPendingJourney_DoubleSubmit(t *testing.T) {
 		DurationSeconds: 1805,
 		PlayedAt:        playedAt,
 	})
-	
+
 	if errInsert == nil {
 		t.Fatalf("expected unique constraint violation on second insert, got nil")
 	}
-	
+
 	// The handler expects errInsert to be handled as duplicate, but this proves the DB stops it.
 	_ = db.DeletePendingJourney(ctx, pool, id2, userID)
 
@@ -459,7 +458,7 @@ func TestJourneys_TotalDurationSeconds(t *testing.T) {
 	if err != nil {
 		t.Fatalf("insert igdb_games: %v", err)
 	}
-	t.Cleanup(func() { pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = $1", igdbID) })
+	t.Cleanup(func() { cleanupTestGame(ctx, pool, igdbID) })
 
 	t1 := time.Date(2026, 6, 1, 10, 0, 0, 0, time.UTC)
 	t2 := time.Date(2026, 6, 2, 10, 0, 0, 0, time.UTC)

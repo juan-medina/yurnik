@@ -14,6 +14,15 @@ import (
 	"github.com/juan-medina/yurnik/internal/db"
 )
 
+func cleanupTestGame(ctx context.Context, pool *pgxpool.Pool, igdbID int) {
+	_, _ = pool.Exec(ctx, "DELETE FROM backlog_entries b USING users u WHERE b.player_id = u.id AND u.provider = 'test' AND b.igdb_id = $1", igdbID)
+	_, _ = pool.Exec(ctx, "DELETE FROM journeys j USING users u WHERE j.user_id = u.id AND u.provider = 'test' AND j.igdb_id = $1", igdbID)
+	_, _ = pool.Exec(ctx, "DELETE FROM pending_journeys p USING users u WHERE p.user_id = u.id AND u.provider = 'test' AND p.igdb_id = $1", igdbID)
+	_, _ = pool.Exec(ctx, "DELETE FROM exe_game_hints h USING users u WHERE h.user_id = u.id AND u.provider = 'test' AND h.igdb_id = $1", igdbID)
+	_, _ = pool.Exec(ctx, "DELETE FROM activity_events a USING users u WHERE a.actor_id = u.id AND u.provider = 'test' AND a.subject_igdb_id = $1", igdbID)
+	_, _ = pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = $1", igdbID)
+}
+
 func insertTestGame(t *testing.T, pool *pgxpool.Pool, igdbID int, name string) {
 	t.Helper()
 	ctx := context.Background()
@@ -23,7 +32,7 @@ func insertTestGame(t *testing.T, pool *pgxpool.Pool, igdbID int, name string) {
 	`, igdbID, name); err != nil {
 		t.Fatalf("insert igdb_games: %v", err)
 	}
-	t.Cleanup(func() { pool.Exec(ctx, "DELETE FROM igdb_games WHERE igdb_id = $1", igdbID) })
+	t.Cleanup(func() { cleanupTestGame(ctx, pool, igdbID) })
 }
 
 func TestAddBacklogEntry_IsIdempotent(t *testing.T) {

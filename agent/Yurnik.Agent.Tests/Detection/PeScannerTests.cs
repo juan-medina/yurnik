@@ -12,7 +12,6 @@ public class PeScannerTests
     [InlineData("xinput1_4.dll")]
     [InlineData("XInput1_3.DLL")]
     [InlineData("dinput8.dll")]
-    [InlineData("vulkan-1.dll")]
     [InlineData("UnityPlayer.dll")]
     [InlineData("fmod.dll")]
     [InlineData("steam_api64.dll")]
@@ -32,7 +31,7 @@ public class PeScannerTests
     [Fact]
     public void HasGameImports_RejectsNonGameDlls()
     {
-        var imports = new[] { "kernel32.dll", "d3d11.dll", "opengl32.dll", "shell32.dll", "gdi32.dll" };
+        var imports = new[] { "kernel32.dll", "d3d11.dll", "opengl32.dll", "vulkan-1.dll", "shell32.dll", "gdi32.dll" };
         Assert.False(PeScanner.HasGameImports(imports));
     }
 
@@ -61,8 +60,10 @@ public class PeScannerTests
         }
     }
 
-    [Fact]
-    public void HasGameDllInFolder_RejectsNonGameDlls()
+    [Theory]
+    [InlineData("d3d11.dll")]
+    [InlineData("vulkan-1.dll")]
+    public void HasGameDllInFolder_RejectsNonGameDlls(string dllName)
     {
         var tempDir = Path.Combine(Path.GetTempPath(), $"yurnik_pe_test_{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempDir);
@@ -70,7 +71,7 @@ public class PeScannerTests
         {
             var exePath = Path.Combine(tempDir, "app.exe");
             File.WriteAllText(exePath, "");
-            File.WriteAllText(Path.Combine(tempDir, "d3d11.dll"), "");
+            File.WriteAllText(Path.Combine(tempDir, dllName), "");
 
             Assert.False(PeScanner.HasGameDllInFolder(exePath));
         }

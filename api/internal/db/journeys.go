@@ -67,6 +67,16 @@ func DeletePendingJourney(ctx context.Context, pool *pgxpool.Pool, id, userID st
 	return nil
 }
 
+// DeletePendingJourneysByExe removes all pending journeys for the given user
+// matching exeName and pathHash (treating NULL and empty path_hash as equivalent).
+func DeletePendingJourneysByExe(ctx context.Context, pool *pgxpool.Pool, userID, exeName, pathHash string) error {
+	_, err := pool.Exec(ctx, `
+		DELETE FROM pending_journeys
+		WHERE user_id = $1 AND LOWER(exe_name) = LOWER($2) AND COALESCE(path_hash, '') = $3
+	`, userID, exeName, pathHash)
+	return err
+}
+
 // ListPendingJourneys returns all pending journeys for the given user with
 // status 'active' or 'ended', joined with igdb_games, ordered by created_at descending.
 func ListPendingJourneys(ctx context.Context, pool *pgxpool.Pool, userID string) ([]PendingJourney, error) {
@@ -111,13 +121,13 @@ func CountPendingJourneys(ctx context.Context, pool *pgxpool.Pool, userID string
 
 // Journey is a confirmed journey row joined with igdb_games.
 type Journey struct {
-	ID              string
-	UserID          string
-	IGDBID          int
-	GameName        string
-	CoverURL        *string
-	Genres          []string
-	ReleaseYear     *int
+	ID                   string
+	UserID               string
+	IGDBID               int
+	GameName             string
+	CoverURL             *string
+	Genres               []string
+	ReleaseYear          *int
 	StartedAt            time.Time
 	EndedAt              time.Time
 	DurationSeconds      int
@@ -199,7 +209,6 @@ func UpsertPendingJourney(ctx context.Context, pool *pgxpool.Pool, userID, exeNa
 	}
 	return id, tx.Commit(ctx)
 }
-
 
 // EndPendingJourney sets ended_at and transitions status to 'ended'.
 func EndPendingJourney(ctx context.Context, pool *pgxpool.Pool, id, userID string, endedAt time.Time) error {
@@ -283,12 +292,12 @@ func DeleteJourney(ctx context.Context, pool *pgxpool.Pool, id, userID string) e
 
 // JourneyWithPlayer is a confirmed journey row joined with igdb_games and users.
 type JourneyWithPlayer struct {
-	ID              string
-	UserID          string
-	IGDBID          int
-	GameName        string
-	CoverURL        *string
-	Genres          []string
+	ID                   string
+	UserID               string
+	IGDBID               int
+	GameName             string
+	CoverURL             *string
+	Genres               []string
 	ReleaseYear          *int
 	DurationSeconds      int
 	TotalDurationSeconds int

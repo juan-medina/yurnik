@@ -13,3 +13,4 @@ if ($args.Length -gt 0) {
 } else {
     go test -tags integration ./... -v -count=1
 }
+exit $LASTEXITCODE

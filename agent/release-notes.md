@@ -1,2 +1,1 @@
-- Fix Discord detectable games list refresh URL
-- Improve game detection (Unreal Engine shipping binaries, expanded engine/SDK DLL list, same-folder DLL scan, skip Windows system folders)
+- Fix false-positive game detections for Chromium, Electron, and WebView2 apps bundling vulkan-1.dll

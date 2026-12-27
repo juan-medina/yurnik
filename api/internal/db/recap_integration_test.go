@@ -28,6 +28,7 @@ func insertRecapTestGame(t *testing.T, pool *pgxpool.Pool, igdbID int, name stri
 	if err != nil {
 		t.Fatalf("insert recap test game %d: %v", igdbID, err)
 	}
+	t.Cleanup(func() { cleanupTestGame(ctx, pool, igdbID) })
 }
 
 func insertRecapTestJourney(t *testing.T, pool *pgxpool.Pool, userID string, igdbID int, playedAt time.Time, startedAt time.Time, duration int, logText *string) string {

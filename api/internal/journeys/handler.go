@@ -396,7 +396,6 @@ func (h *Handler) deleteComment(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-
 // pendingResponse is the JSON shape for a pending journey.
 type pendingResponse struct {
 	ID          string   `json:"id"`
@@ -616,13 +615,12 @@ func (h *Handler) exclude(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := db.DeletePendingJourney(r.Context(), h.pool, id, userID); err != nil {
-		log.Printf("journeys/exclude: delete pending %s: %v", id, err)
+	if err := db.DeletePendingJourneysByExe(r.Context(), h.pool, userID, *pending.ExeName, pathHash); err != nil {
+		log.Printf("journeys/exclude: delete pending for %s: %v", *pending.ExeName, err)
 	}
 
 	w.WriteHeader(http.StatusNoContent)
 }
-
 
 func (h *Handler) add(w http.ResponseWriter, r *http.Request) {
 	userID, ok := auth.Authenticate(w, r, h.jwtPriv, h.pool)

@@ -18,8 +18,8 @@ namespace Yurnik.Agent.Detection;
 public static class PeScanner
 {
     // A strict list of DLLs that are almost exclusively used by games/emulators.
-    // Deliberately excludes generic graphics APIs (d3d11, opengl32) to prevent
-    // false positives with hardware-accelerated desktop apps (browsers, Electron).
+    // Deliberately excludes generic graphics APIs (d3d11, opengl32, vulkan-1) to prevent
+    // false positives with hardware-accelerated desktop apps (browsers, Electron, WebView2).
     static readonly string[] TargetDlls =
     [
         // Input APIs (The strongest signals)
@@ -38,9 +38,6 @@ public static class PeScanner
         "fmod.dll", "fmodstudio.dll",
         "aksoundengine.dll", "aksoundenginedll.dll",
         "bink2w64.dll", "binkw32.dll",
-
-        // Specific Graphics APIs (Vulkan is mostly games, unlike D3D11)
-        "vulkan-1.dll",
 
         // Specific PC Launchers / Online SDK APIs
         "steam_api.dll", "steam_api64.dll",
